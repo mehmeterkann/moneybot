@@ -1,0 +1,18 @@
+#Gizli bilgi
+.env
+.env.*
+!.env.example
+
+#Python
+__pycache__/
+*.pyc
+.venv/
+
+#Araç
+.vscode/
+.idea/
+.pytest_cache/
+
+#Veri ve Log
+pgdata/
+*.log
