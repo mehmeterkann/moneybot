@@ -16,3 +16,4 @@ __pycache__/
 #Veri ve Log
 pgdata/
 *.log
+*.egg-info/
