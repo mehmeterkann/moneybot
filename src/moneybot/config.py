@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 	def database_url(self) -> str:
 		pw = quote_plus(self.postgres_password.get_secret_value())
 		return (
-			f"postgresl+asyncpg://{self.postgres_user}:{pw}"
+			f"postgresql+asyncpg://{self.postgres_user}:{pw}"
 			f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
 			)
 
