@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import sys
+import time
 from datetime import datetime,timezone
 
 from sqlalchemy.dialects.postgresql import insert
@@ -8,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from moneybot.db.models import Candle
 from moneybot.db.session import SessionLocal , engine
 from moneybot.exchange.ws import stream_klines
+from moneybot.data.backfill import TF_MS , backfill_from
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +50,19 @@ async def consumer(queue:asyncio.Queue)->None:
         finally:
             queue.task_done()
 
+
+async def reconciler(symbol:str,timeframe:str,every_s: int=300)->None:
+    lookback =5000
+    while True:
+        try:
+            start_ms= int(time.time()*1000)-lookback*TF_MS[timeframe]
+            n= await backfill_from(symbol=symbol,timeframe=timeframe,start_ms=start_ms)
+            logger.info("Reconcile: %d missing candles have been added",n)
+        except Exception:   
+            logger.info("Reconcile has failed, Retrying in next time.")
+            lookback = 500
+            await asyncio.sleep(every_s)
+
 async def main()->None:
     logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
     symbol,timeframe = sys.argv[1],sys.argv[2]
@@ -56,6 +71,7 @@ async def main()->None:
         async with asyncio.TaskGroup() as tg:
             tg.create_task(producer(queue=queue,symbol=symbol,timeframe=timeframe))
             tg.create_task(consumer(queue=queue))
+            tg.create_task(reconciler(symbol=symbol,timeframe=timeframe))
     finally:
         await engine.dispose()
 
