@@ -15,9 +15,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  migrate:
+    build: .
+    image: moneybot:dev
+    restart: "no"
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
 
   bot:
     build: .
+    image: moneybot:dev
     restart: unless-stopped
     env_file: .env
     environment:
@@ -25,7 +37,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     command: ["python", "-m", "moneybot.data.live", "BTCUSDT", "1m"]
-
+ 
 volumes:
   pgdata:
