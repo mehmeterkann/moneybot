@@ -16,5 +16,16 @@ services:
       timeout: 3s
       retries: 10
 
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "moneybot.data.live", "BTCUSDT", "1m"]
+
 volumes:
   pgdata:
