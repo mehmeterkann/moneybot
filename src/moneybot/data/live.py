@@ -52,7 +52,7 @@ async def consumer(queue:asyncio.Queue)->None:
 
 
 async def reconciler(symbol:str,timeframe:str,every_s: int=300)->None:
-    lookback =5000
+    lookback =1000
     while True:
         try:
             start_ms= int(time.time()*1000)-lookback*TF_MS[timeframe]
@@ -61,7 +61,7 @@ async def reconciler(symbol:str,timeframe:str,every_s: int=300)->None:
         except Exception:   
             logger.info("Reconcile has failed, Retrying in next time.")
             lookback = 500
-            await asyncio.sleep(every_s)
+        await asyncio.sleep(every_s)
 
 async def main()->None:
     logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")

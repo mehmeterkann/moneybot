@@ -14,6 +14,6 @@ for row in rows:
     print(f"{open_time:%Y-%m-%d %H:%M} UTC O={o}, H={h}, L={low}, C={c}, V={v}")
 
 last=rows[-1]
-nowms = datetime.now(timezone.utc).timestamp()*1000
+now_ms = datetime.now(timezone.utc).timestamp()*1000
 
-print("Has The Last Candle Been Closed?", "Closed" if last[6]<nowms else"Not Closed" )
+print("Has The Last Candle Been Closed?", "Closed" if last[6]<now_ms else"Not Closed" )
